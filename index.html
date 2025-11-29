@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Репетитор английского — Emma Hill</title>
+  <meta name="description" content="Emma Hill — дружелюбный репетитор английского. Разговорная практика, подготовка к экзаменам и индивидуальные планы."/>
+  <style>
+    :root{
+      --bg1: #ff5f6d;
+      --bg2: #ffc371;
+      --accent: #00f5a0;
+      --glass: rgba(255,255,255,0.09);
+      --glass-strong: rgba(255,255,255,0.14);
+      --card-shadow: 0 10px 30px rgba(0,0,0,0.25);
+      --radius: 14px;
+      --max-width: 1100px;
+      --text: #0f1724;
+    }
+    html,body{
+      height:100%;
+      margin:0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(135deg,var(--bg1),var(--bg2));
+      color:var(--text);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    /* Canvas fills screen */
+    #bgCanvas{
+      position:fixed;
+      inset:0;
+      width:100%;
+      height:100%;
+      display:block;
+      z-index:0;
+      pointer-events:none; /* allow clicks through canvas */
+    }
+
+    /* Main layout */
+    .wrap{
+      position:relative;
+      z-index:5;
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:40px 20px;
+      box-sizing:border-box;
+    }
+
+    .container{
+      width:100%;
+      max-width:var(--max-width);
+      display:grid;
+      grid-template-columns: 1fr 420px;
+      gap:30px;
+      align-items:center;
+    }
+
+    /* Card (left) */
+    .hero{
+      background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03));
+      border-radius: var(--radius);
+      padding:34px;
+      box-shadow: var(--card-shadow);
+      backdrop-filter: blur(8px) saturate(120%);
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .brand{
+      display:flex;
+      gap:14px;
+      align-items:center;
+      margin-bottom:14px;
+    }
+    .logo{
+      width:68px;
+      height:68px;
+      border-radius:16px;
+      display:grid;
+      place-items:center;
+      font-weight:700;
+      font-size:22px;
+      color:white;
+      background: conic-gradient(from 120deg, #ff6b6b, #ffd56b, #7ef5c7, #8bd2ff);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.25), inset 0 -6px 12px rgba(255,255,255,0.06);
+    }
+    .brand h1{
+      margin:0;
+      font-size:20px;
+      letter-spacing:-0.2px;
+    }
+    .brand p{ margin:0; color: #071226cc; font-size:14px; }
+
+    h2{
+      margin:8px 0 16px 0;
+      font-size:28px;
+      color:#041023;
+    }
+
+    .features{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-bottom:18px;
+    }
+    .pill{
+      background:linear-gradient(90deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03));
+      padding:8px 12px;
+      border-radius:999px;
+      font-size:13px;
+      display:inline-flex;
+      gap:8px;
+      align-items:center;
+      border:1px solid rgba(255,255,255,0.04);
+      box-shadow: 0 6px 14px rgba(0,0,0,0.08);
+    }
+
+    .cta-row{
+      display:flex;
+      gap:12px;
+      margin-top:12px;
+      flex-wrap:wrap;
+    }
+    .btn{
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      padding:12px 16px;
+      border-radius:12px;
+      font-weight:600;
+      cursor:pointer;
+      text-decoration:none;
+      border: none;
+      transition:transform .14s ease, box-shadow .14s ease;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    }
+    .btn-primary{
+      background: linear-gradient(90deg,#00e0a7, #00b2ff);
+      color:#02121a;
+    }
+    .btn-ghost{
+      background:transparent;
+      color:white;
+      border:1px solid rgba(255,255,255,0.12);
+      color:#03121a;
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+    }
+    .btn:hover{ transform: translateY(-4px); box-shadow: 0 14px 32px rgba(0,0,0,0.18); }
+
+    /* Right sidebar card */
+    .card-side{
+      background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03));
+      border-radius: var(--radius);
+      padding:18px;
+      box-shadow: var(--card-shadow);
+      border: 1px solid rgba(255,255,255,0.06);
+      backdrop-filter: blur(6px);
+    }
+    .stat{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      margin-bottom:12px;
+    }
+    .price{
+      font-size:20px;
+      font-weight:700;
+    }
+    form label{
+      display:block;
+      font-size:13px;
+      margin:8px 0 6px;
+    }
+    input[type="text"], input[type="email"], textarea, select{
+      width:100%;
+      padding:10px 12px;
+      border-radius:10px;
+      border: none;
+      outline:none;
+      box-shadow: inset 0 -6px 12px rgba(0,0,0,0.06);
+      background: rgba(255,255,255,0.04);
+      color: #02121a;
+      font-size:14px;
+      box-sizing:border-box;
+    }
+    textarea{ min-height:84px; resize:vertical; }
+
+    .small{
+      font-size:13px;
+      color: #052033cc;
+      margin-top:8px;
+    }
+
+    /* Testimonials */
+    .testimonials{
+      margin-top:18px;
+      display:flex;
+      gap:10px;
+      overflow:auto;
+      padding-bottom:6px;
+    }
+    .test{
+      min-width:160px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+      padding:10px;
+      border-radius:12px;
+      font-size:13px;
+      border:1px solid rgba(255,255,255,0.03);
+    }
+
+    footer{
+      margin-top:22px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      font-size:13px;
+      color:#052033cc;
+    }
+
+    /* Responsive */
+    @media (max-width:980px){
+      .container{ grid-template-columns: 1fr; }
+      .card-side{ order:-1; }
+      h2{ font-size:24px; }
+    }
+
+    /* Small accent animations */
+    .neon{
+      display:inline-block;
+      padding:6px 10px;
+      border-radius:8px;
+      background:linear-gradient(90deg,#ffd56b,#ff6b6b);
+      color:#04121a;
+      font-weight:700;
+      box-shadow: 0 6px 30px rgba(255,107,107,0.18);
+    }
+
+    /* accessibility focus */
+    a:focus, button:focus, input:focus, textarea:focus { outline: 3px solid rgba(0,180,160,0.18); outline-offset:2px; }
+
+    /* small helper */
+    .muted{ color:#052033aa; font-size:14px; }
+  </style>
+</head>
+<body>
+  <!-- Canvas background (fills screen) -->
+  <canvas id="bgCanvas" aria-hidden="true"></canvas>
+
+  <main class="wrap" role="main">
+    <div class="container" aria-label="Визитка репетитора английского">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="brand">
+          <div class="logo" aria-hidden="true">EH</div>
+          <div>
+            <h1 id="hero-title">Emma Hill — репетитор английского</h1>
+            <p>Индивидуальные уроки, разговорная практика, подготовка к IELTS/TOEFL</p>
+          </div>
+        </div>
+
+        <h2>Учимся уверенно и с улыбкой <span class="neon">Bright English</span></h2>
+
+        <div class="features" aria-hidden="true">
+          <div class="pill">Онлайн & офлайн</div>
+          <div class="pill">Подготовка к экзаменам</div>
+          <div class="pill">Быстрый прогресс</div>
+          <div class="pill">Материалы в подарок</div>
+        </div>
+
+        <p class="muted">Привет! Я — Emma. Провожу дружелюбные и структурированные уроки для подростков и взрослых. Люблю разговорную практику и делаю занятия живыми — никакой зубрёжки, только результат.</p>
+
+        <div class="cta-row" role="region" aria-label="Призыв к действию">
+          <!-- mailto opens email client; ссылка на zoom/booking можно вставить сюда -->
+          <a class="btn btn-primary" href="mailto:emma@example.com?subject=Запись на урок&body=Здравствуйте,%20я%20хочу%20записаться%20на%20урок%20с%20Emma." aria-label="Написать на email">
+            ✉️ Написать
+          </a>
+          <a class="btn btn-ghost" href="#booking" aria-label="Забронировать пробный урок">
+            📅 Забронировать пробный урок
+          </a>
+        </div>
+
+        <div style="margin-top:18px; display:flex; gap:12px; align-items:center;">
+          <div style="flex:1">
+            <strong>Опыт:</strong> <span class="muted">7 лет преподавания | +400 часов в онлайн-формате</span>
+            <div class="small">Особенность: индивидуальный план и регулярные короткие домашние задания</div>
+          </div>
+        </div>
+
+        <footer>
+          <div>
+            <strong>Языки:</strong> <span class="muted">EN, RU</span>
+          </div>
+          <div class="muted">Цена от <strong>18 € / 45 мин</strong></div>
+        </footer>
+      </section>
+
+      <aside class="card-side" aria-labelledby="booking">
+        <h3 id="booking" style="margin:0 0 8px 0;">Быстрая запись</h3>
+        <p class="small">Оставьте контакты — я свяжусь в течение рабочего дня.</p>
+
+        <form id="contactForm" action="#" onsubmit="handleForm(event)" aria-label="Форма записи">
+          <label for="name">Имя</label>
+          <input id="name" name="name" type="text" placeholder="Екатерина" required />
+
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" placeholder="you@mail.com" required />
+
+          <label for="level">Уровень</label>
+          <select id="level" name="level" aria-label="Уровень">
+            <option value="beginner">Начальный (A1-A2)</option>
+            <option value="intermediate">Средний (B1-B2)</option>
+            <option value="advanced">Продвинутый (C1+)</option>
+          </select>
+
+          <label for="note">Комментарий</label>
+          <textarea id="note" name="note" placeholder="Коротко: цель, удобное время, вопросы..."></textarea>
+
+          <div style="margin-top:12px; display:flex; gap:10px;">
+            <button type="submit" class="btn btn-primary" aria-label="Отправить заявку">✅ Отправить</button>
+            <a class="btn btn-ghost" href="tel:+441234567890" aria-label="Позвонить">📞 Позвонить</a>
+          </div>
+        </form>
+
+        <div class="testimonials" aria-label="Отзывы">
+          <div class="test">
+            <strong>Мария</strong>
+            <div class="muted">+ IELTS 7.0 after 3 months</div>
+          </div>
+          <div class="test">
+            <strong>Иван</strong>
+            <div class="muted">Говорю увереннее, спасибо!</div>
+          </div>
+          <div class="test">
+            <strong>Оля</strong>
+            <div class="muted">Уроки интересные и полезные</div>
+          </div>
+        </div>
+
+        <div style="margin-top:14px; display:flex; justify-content:space-between; align-items:center;">
+          <div class="small">Социальные сети</div>
+          <div style="display:flex; gap:8px;">
+            <a href="#" aria-label="Instagram">IG</a>
+            <a href="#" aria-label="Telegram">TG</a>
+            <a href="#" aria-label="LinkedIn">in</a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    /* ---------- Canvas background animation ----------
+       - colorful blobs + subtle particles
+       - adapts to DPR and window size
+    --------------------------------------------------*/
+    const canvas = document.getElementById('bgCanvas');
+    const ctx = canvas.getContext('2d', { alpha: true });
+    let W = 0, H = 0, DPR = Math.max(1, window.devicePixelRatio || 1);
+
+    function resize() {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = Math.round(W * DPR);
+      canvas.height = Math.round(H * DPR);
+      canvas.style.width = W + 'px';
+      canvas.style.height = H + 'px';
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    }
+    window.addEventListener('resize', resize, { passive:true });
+    resize();
+
+    // Blobs
+    class Blob {
+      constructor(x,y,r, hue, speed){
+        this.x = x; this.y = y; this.r = r;
+        this.hue = hue;
+        this.speed = speed;
+        this.noff = Math.random()*1000;
+        this.dir = Math.random() > 0.5 ? 1 : -1;
+      }
+      update(t){
+        this.noff += 0.002 * this.dir * this.speed;
+        this.x += Math.sin(this.noff*2.1) * 0.3 * this.speed;
+        this.y += Math.cos(this.noff*1.7) * 0.4 * this.speed;
+      }
+      draw(ctx){
+        // radial gradient blob
+        const g = ctx.createRadialGradient(this.x, this.y, this.r*0.15, this.x, this.y, this.r);
+        g.addColorStop(0, `hsla(${this.hue},95%,70%,0.95)`);
+        g.addColorStop(0.45, `hsla(${(this.hue+30)%360},92%,65%,0.75)`);
+        g.addColorStop(1, `hsla(${(this.hue+60)%360},90%,60%,0.18)`);
+        ctx.beginPath();
+        ctx.fillStyle = g;
+        ctx.ellipse(this.x, this.y, this.r*1.2, this.r, 0, 0, Math.PI*2);
+        ctx.fill();
+      }
+    }
+
+    // Particles
+    class Particle {
+      constructor(x,y, vx, vy, life, size, hue){
+        this.x=x;this.y=y;this.vx=vx;this.vy=vy;this.life=life;this.age=0;this.size=size;this.hue=hue;
+      }
+      update(dt){
+        this.age += dt;
+        this.x += this.vx * dt;
+        this.y += this.vy * dt;
+      }
+      draw(ctx){
+        const alpha = Math.max(0, 1 - this.age/this.life);
+        ctx.beginPath();
+        ctx.fillStyle = `hsla(${this.hue}, 95%, 65%, ${0.6*alpha})`;
+        ctx.arc(this.x, this.y, this.size * (0.6 + 0.4*Math.sin(this.age*4)), 0, Math.PI*2);
+        ctx.fill();
+      }
+    }
+
+    // init blobs
+    const blobs = [];
+    const particles = [];
+    function initScene(){
+      blobs.length = 0;
+      const count = Math.max(3, Math.floor(W / 420));
+      for(let i=0;i<count;i++){
+        const x = (0.12 + Math.random()*0.76) * W;
+        const y = (0.12 + Math.random()*0.76) * H;
+        const r = Math.min(W,H) * (0.18 + Math.random()*0.12);
+        const hue = 20 + i*60 + Math.random()*40;
+        const speed = 0.6 + Math.random()*1.4;
+        blobs.push(new Blob(x,y,r,hue,speed));
+      }
+    }
+    initScene();
+    window.addEventListener('resize', () => { initScene(); });
+
+    let last = performance.now();
+    function loop(now){
+      const dt = Math.min(0.06, (now - last) / 1000);
+      last = now;
+
+      ctx.clearRect(0,0,W,H);
+
+      // background soft radial overlay for extra pop
+      const bgGrad = ctx.createLinearGradient(0,0,W,H);
+      bgGrad.addColorStop(0, 'rgba(255,255,255,0.02)');
+      bgGrad.addColorStop(1, 'rgba(0,0,0,0.02)');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0,0,W,H);
+
+      // draw blobs
+      for(const b of blobs){
+        b.update(now*0.001);
+        b.draw(ctx);
+      }
+
+      // occasional particle bursts near center-left for energy
+      if(Math.random() < 0.9 * dt){
+        const cx = W * (0.24 + Math.random()*0.18);
+        const cy = H * (0.28 + Math.random()*0.44);
+        const hue = 190 + Math.random()*160;
+        for(let i=0;i<6;i++){
+          const ang = Math.random()*Math.PI*2;
+          const speed = 30 + Math.random()*80;
+          particles.push(new Particle(cx, cy, Math.cos(ang)*speed, Math.sin(ang)*speed, 0.8 + Math.random()*1.2, 2 + Math.random()*3, hue));
+        }
+      }
+
+      // update & draw particles
+      for(let i=particles.length-1;i>=0;i--){
+        const p = particles[i];
+        p.update(dt);
+        p.draw(ctx);
+        if(p.age > p.life) particles.splice(i,1);
+      }
+
+      // subtle vignette
+      const vignette = ctx.createRadialGradient(W/2, H/2, Math.max(W,H)*0.3, W/2, H/2, Math.max(W,H)*0.9);
+      vignette.addColorStop(0, 'rgba(0,0,0,0)');
+      vignette.addColorStop(1, 'rgba(3,10,18,0.12)');
+      ctx.fillStyle = vignette;
+      ctx.fillRect(0,0,W,H);
+
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+
+    /* ---------- Simple (local) form handling ----------
+       - because this is a static demo, форма только показывает всплывающее окно.
+       - можно заменить на отправку на сервер или интеграцию с Google Forms / Zapier.
+    --------------------------------------------------*/
+    function handleForm(e){
+      e.preventDefault();
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const level = document.getElementById('level').value;
+      const note = document.getElementById('note').value.trim();
+      // small validation
+      if(!name || !email){
+        alert('Пожалуйста, укажите имя и email.');
+        return;
+      }
+      // show a nice summary modal (native)
+      alert(
+        `Спасибо, ${name}!\n\n` +
+        `Мы получили заявку:\n` +
+        `Email: ${email}\n` +
+        `Уровень: ${level}\n` +
+        `Комментарий: ${note || '—'}\n\n` +
+        `Я свяжусь с вами в течение рабочего дня.`
+      );
+      // reset form
+      e.target.reset();
+    }
+
+    // small accessibility: allow keyboard focus jump to booking
+    document.querySelectorAll('.btn').forEach(b => {
+      b.addEventListener('keydown', (ev) => {
+        if(ev.key === 'Enter') b.click();
+      });
+    });
+
+    // Optional: slow motion when user prefers reduced motion
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if(mq.matches){
+      // stop heavy animation by clearing particles and slowing updates
+      requestAnimationFrame = window.setTimeout;
+    }
+  </script>
+</body>
+</html>
